@@ -1,0 +1,8 @@
+# image tag มาจาก IMAGE_TAG ที่ deploy.sh / rollback.sh ตั้งให้
+services:
+  app:
+    image: deploy-lab:${IMAGE_TAG:-v1}
+    container_name: deploy-lab
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"   # เปิดเฉพาะเครื่องตัวเอง (เปลี่ยน port ได้ด้วย APP_PORT)
+    restart: unless-stopped

@@ -1,0 +1,11 @@
+{
+  "name": "ci-practice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Starter project for the CI/CD workshop lab (synthetic data only)",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "lint": "node scripts/lint.js",
+    "test": "node --test"
+  }
+}

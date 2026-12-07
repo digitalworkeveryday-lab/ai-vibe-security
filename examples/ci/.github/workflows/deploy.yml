@@ -1,0 +1,136 @@
+# Deploy: build image (tag = git SHA) → staging อัตโนมัติ → production (ต้องมีคนอนุมัติ) → health check → rollback อัตโนมัติถ้าพัง
+#
+# ต้องตั้งค่าก่อนใช้ (Settings → Environments):
+#   staging    : secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS · vars APP_URL
+#   production : secrets ชุดเดียวกันแต่เป็นของ prod · vars APP_URL
+#                + Required reviewers (คนอนุมัติ) + Deployment branches = main เท่านั้น
+# ไม่ใช้ third-party action — ใช้ docker / ssh ที่มีใน runner อยู่แล้ว
+name: deploy
+on:
+  workflow_run:                       # deploy เมื่อ CI บน main ผ่านเท่านั้น
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:                  # สั่งเอง: ใส่ tag เดิมเพื่อ redeploy/rollback ด้วยมือ
+    inputs:
+      tag:
+        description: 'image tag (git SHA) ที่จะ deploy — เว้นว่าง = commit ปัจจุบัน'
+        required: false
+concurrency:
+  group: deploy                       # ห้าม deploy ซ้อนกัน
+  cancel-in-progress: false
+permissions:
+  contents: read
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    # workflow_run ต้องมาจาก push เข้า main เท่านั้น (กัน PR จาก fork ที่ตั้งชื่อ branch ว่า main มา trigger deploy)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write                 # push image เข้า GHCR
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          TAG="${INPUT_TAG:-$RUN_SHA}"
+          # tag ถูกส่งต่อเข้าคำสั่ง ssh บน server — รับเฉพาะ git SHA (กัน command injection / GITHUB_OUTPUT injection)
+          [[ "$TAG" =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::tag ไม่ถูกต้อง (ต้องเป็น git SHA 7–40 ตัว)"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: inputs.tag == ''
+        with: { ref: '${{ steps.tag.outputs.tag }}' }
+      - name: Build & push image (tag = git SHA, ย้อนกลับได้เสมอ)
+        if: inputs.tag == ''
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          IMAGE_LC=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker build --pull -t "$IMAGE_LC:$TAG" .
+          docker push "$IMAGE_LC:$TAG"
+
+  staging:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: staging
+      url: ${{ vars.APP_URL }}
+    steps:
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts   # ปักลายนิ้วมือ server — ห้าม StrictHostKeyChecking=no
+      - name: Deploy to staging
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: ssh -o BatchMode=yes -o ConnectTimeout=15 -i ~/.ssh/id_deploy "$USER@$HOST" "cd /opt/app && ./scripts/deploy.sh '$TAG'"
+      - name: Smoke test
+        env: { APP_URL: '${{ vars.APP_URL }}' }
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS --max-time 10 "$APP_URL/healthz" && exit 0
+            sleep 5
+          done
+          echo "::error::staging health check ไม่ผ่าน"; exit 1
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy
+
+  production:
+    needs: [build, staging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production                # ← หยุดรอผู้อนุมัติ (Required reviewers) ตรงนี้
+      url: ${{ vars.APP_URL }}
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      USER: ${{ secrets.DEPLOY_USER }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Deploy to production
+        run: ssh -o BatchMode=yes -o ConnectTimeout=15 -i ~/.ssh/id_deploy "$USER@$HOST" "cd /opt/app && ./scripts/deploy.sh '$TAG'"
+      - name: Health check (จากภายนอก)
+        env: { APP_URL: '${{ vars.APP_URL }}' }
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS --max-time 10 "$APP_URL/healthz" && exit 0
+            sleep 5
+          done
+          echo "::error::production health check ไม่ผ่าน"; exit 1
+      - name: Rollback อัตโนมัติ
+        if: failure()
+        run: |
+          echo "::warning::deploy $TAG ล้มเหลว — ย้อนกลับเวอร์ชันก่อนหน้า"
+          ssh -o BatchMode=yes -o ConnectTimeout=15 -i ~/.ssh/id_deploy "$USER@$HOST" "cd /opt/app && ./scripts/rollback.sh"
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

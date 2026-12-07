@@ -1,0 +1,37 @@
+# CI ของ lab: งานเร็วเท่านั้น = lint + test + gitleaks (commit ใหม่)
+# แบบเดียวกับ examples/ci/.github/workflows/ci.yml (มาตรฐาน ci-standards v2)
+name: ci
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md']
+  pull_request:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read            # สิทธิ์น้อยที่สุด
+jobs:
+  test:                     # ชื่อนี้คือ status check "test" ที่ต้องเลือกใน Ruleset
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+  secrets:                  # status check "secrets"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read   # gitleaks-action อ่านรายการ commit ของ PR — ขาดแล้ว 403 บน repo private
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e  # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.1

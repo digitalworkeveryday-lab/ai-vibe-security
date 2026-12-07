@@ -1,0 +1,17 @@
+# secret ใน labs/ เป็นค่าปลอมที่ใส่ไว้โดยเจตนาเพื่อใช้สอน
+# (สแกนจากในโฟลเดอร์ lab โดยตรงยังเจอตามปกติ เพราะไฟล์นี้อยู่ที่ root ของ repo)
+[extend]
+useDefault = true
+
+# allowlist ให้แคบที่สุด: เฉพาะไฟล์ที่มี secret ปลอมจริง ๆ ไม่ใช่ทั้งโฟลเดอร์ labs/
+# (ถ้ามีใครเผลอใส่ secret จริงไว้ที่อื่นใน labs/ gitleaks ต้องยังจับได้)
+[[allowlists]]
+description = "Intentional fake secrets in training labs"
+paths = [
+  '''^labs/prompt-injection/\.env$''',
+  '''^labs/vuln-app/server\.js$''',
+]
+
+[[allowlists]]
+description = "Fake .env value created during Lab 13:00 (L0)"
+regexes = ['''FAKE-lab-password''']

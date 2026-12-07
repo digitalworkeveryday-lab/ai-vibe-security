@@ -1,0 +1,5 @@
+# รายงานสแกนที่สร้างใน workshop ไม่ใช่ซอร์สโค้ด (ไม่งั้น Semgrep สแกน zap-report.html ด้วย)
+node_modules/
+zap-report.html
+*.sarif
+security-reports/

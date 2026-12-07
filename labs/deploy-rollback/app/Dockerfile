@@ -1,0 +1,9 @@
+FROM node:22-alpine
+ARG APP_VERSION=dev
+ARG BROKEN=0
+ENV APP_VERSION=$APP_VERSION BROKEN=$BROKEN NODE_ENV=production
+WORKDIR /app
+COPY server.js .
+USER node
+EXPOSE 8080
+CMD ["node", "server.js"]

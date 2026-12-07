@@ -1,0 +1,21 @@
+{
+  "name": "vuln-hospital-lab",
+  "version": "0.0.1",
+  "private": true,
+  "description": "LAB ONLY - deliberately vulnerable patient lookup app for security scanning workshop. DO NOT DEPLOY.",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "axios": "0.21.0",
+    "express": "4.17.1",
+    "jsonwebtoken": "8.5.1",
+    "lodash": "4.17.15"
+  }
+}

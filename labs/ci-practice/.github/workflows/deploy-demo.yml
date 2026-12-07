@@ -1,0 +1,32 @@
+# deploy จำลอง: ไม่มี server จริง แค่พิมพ์ SHA ที่จะ deploy
+# ใช้ฝึกตั้ง Environment "production" ให้มี Required reviewers (ต้องมีคนกดอนุมัติก่อน job รัน)
+name: deploy-demo
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md']
+  workflow_dispatch:
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false   # ห้ามยกเลิก deploy ที่กำลังทำ
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: staging
+    steps:
+      - run: |
+          echo "▶ deploy ${GITHUB_SHA::7} ไป staging (จำลอง)"
+          echo "image: ghcr.io/example/ci-practice:${GITHUB_SHA::7}"
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production   # ถ้าตั้ง Required reviewers ไว้ job นี้จะรอคนกด Approve
+    steps:
+      - run: |
+          echo "▶ deploy ${GITHUB_SHA::7} ไป production (จำลอง)"
+          echo "สั่งรันโดย (triggered by): ${{ github.triggering_actor }} · เวลา: $(date -Iseconds)"
+          echo "ชื่อผู้กดอนุมัติดูได้ที่แท็บ Actions → run นี้ หรือหน้า Deployments ของ environment"

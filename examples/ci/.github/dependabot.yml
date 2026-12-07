@@ -1,0 +1,20 @@
+# Dependabot: เฉพาะ PR ความปลอดภัย รวมเป็นกลุ่มเดียว (ตามมาตรฐาน ci-standards v2)
+# อย่าลืมเปิด Settings → Code security → Dependabot alerts + Dependabot security updates
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/"]                      # ใส่ทุกโฟลเดอร์ที่มี lockfile
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Asia/Bangkok }
+    open-pull-requests-limit: 0             # ปิด PR อัปเวอร์ชันทั่วไป — PR ความปลอดภัยยังมา
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Asia/Bangkok }
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]

@@ -1,0 +1,21 @@
+{
+  "name": "auth-2fa-rbac-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ตัวอย่าง Login + 2FA (TOTP) + RBAC + audit log สำหรับอบรม — ข้อมูลสังเคราะห์เท่านั้น",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node smoke-test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.1",
+    "express-session": "^1.18.1",
+    "otplib": "^12.0.1",
+    "qrcode": "^1.5.4"
+  }
+}

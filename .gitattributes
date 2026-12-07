@@ -1,0 +1,4 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+# shell script ต้องเป็น LF เสมอ ไม่งั้นรันบน Git Bash/Linux ไม่ได้ ($'\r': command not found)
+*.sh text eol=lf

@@ -1,0 +1,43 @@
+ชุดอบรม AI Cyber Security + AI Vibe Coding
+Copyright (c) 2026 nuttkku (https://github.com/nuttkku)
+
+repo นี้ใช้ 2 license แยกตามประเภทไฟล์
+
+1) เนื้อหาเอกสาร — README.md, docs/, และไฟล์ .md ทั้งหมดใน labs/ และ examples/
+   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+   https://creativecommons.org/licenses/by-sa/4.0/
+   นำไปใช้ ดัดแปลง และแจกต่อได้ (รวมถึงใช้อบรมในหน่วยงาน) โดยต้องให้เครดิต
+   และเผยแพร่งานดัดแปลงด้วย license เดียวกัน
+   บางส่วนดัดแปลงจาก OWASP Top 10:2025 และ OWASP Top 10 for LLM Applications 2025
+   ซึ่งใช้ CC BY-SA 4.0 เช่นกัน รายการแหล่งอ้างอิงทั้งหมดอยู่ใน docs/references.md
+
+2) โค้ด — ไฟล์ที่ไม่ใช่ .md ใน examples/ และ labs/ (JavaScript, shell script,
+   workflow, config) ใช้ MIT License ตามข้อความด้านล่าง
+   ⚠️ labs/vuln-app และ labs/prompt-injection มีช่องโหว่โดยเจตนาเพื่อการอบรม
+   ห้ามนำไป deploy หรือเปิดให้เข้าถึงจาก network
+
+library ของบุคคลที่สาม (ติดตั้งผ่าน npm) และ examples/ci/scripts/security-scan.sh
+(จาก https://github.com/nuttkku/ci-standards) เป็นไปตาม license ของต้นฉบับแต่ละตัว
+
+-------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2026 nuttkku
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
