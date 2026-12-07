@@ -48,6 +48,13 @@
 - **ci-standards v2** (มาตรฐาน CI/CD ที่ `examples/ci` ใช้ และคัดลอก `security-scan.sh`, `.security-scan.conf` มาโดยไม่แก้) — [github.com/nuttkku/ci-standards](https://github.com/nuttkku/ci-standards)
 - **MFA-example-coding** (ระบบ login 2FA เต็มรูปแบบที่ใช้สาธิต) — [github.com/nuttkku/MFA-example-coding](https://github.com/nuttkku/MFA-example-coding)
 
+### Post-Quantum Cryptography ([docs/07](07-qa-wrapup.md))
+
+- **NIST FIPS 203 / 204 / 205** (ML-KEM, ML-DSA, SLH-DSA, ส.ค. 2567) — [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final) · [NIST PQC project](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- **NIST IR 8547 Transition to Post-Quantum Cryptography Standards** (ฉบับสมบูรณ์ ต.ค. 2569: deprecated หลัง 2030, ห้ามใช้หลัง 2035, ไม่คาดว่าต้องเลิกใช้ symmetric) — [csrc.nist.gov/pubs/ir/8547/final](https://csrc.nist.gov/pubs/ir/8547/final)
+- **OpenSSL 3.5** (ค่าเริ่มต้น TLS keyshare `X25519MLKEM768`) — [release notes](https://openssl-library.org/news/openssl-3.5-notes/) · **OpenSSH 10.0** (ค่าเริ่มต้น `mlkem768x25519-sha256`) — [openssh.org/pq.html](https://www.openssh.org/pq.html)
+- **สกมช. (ร่าง) กรอบการเตรียมความพร้อมสู่ความปลอดภัยเชิงควอนตัม พ.ศ. 2569–2578** — จากข่าว [กรุงเทพธุรกิจ](https://www.bangkokbiznews.com/tech/ai/1259100) ยังไม่พบเอกสารบนเว็บ [สกมช.](https://www.ncsa.or.th/) ตรวจสถานะล่าสุดก่อนอ้างอิง
+
 ## 4. แนวคิดและคำศัพท์ที่ยืมมา (ให้เครดิตผู้ตั้ง)
 
 | คำ / แนวคิด | ใช้ที่ | ที่มา |
