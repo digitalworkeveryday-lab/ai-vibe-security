@@ -14,7 +14,6 @@
 
 | | ลิงก์ |
 |---|---|
-| 🎞️ สไลด์ประกอบการสอน (47 หน้า) | [เปิดสไลด์](https://claude.ai/artifact/5QgdKRVwTEW2Wxxtj7tnL8) |
 | ✅ เตรียมเครื่องก่อนวันอบรม | [docs/00-prep.md](docs/00-prep.md) |
 | 📏 มาตรฐาน CI/CD + security scan | [nuttkku/ci-standards](https://github.com/nuttkku/ci-standards) |
 | 🔐 ตัวอย่างระบบ Login บังคับ 2FA เต็มรูปแบบ | [nuttkku/MFA-example-coding](https://github.com/nuttkku/MFA-example-coding) |
